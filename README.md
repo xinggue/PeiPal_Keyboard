@@ -2,9 +2,7 @@
 
 # PeiPal Keyboard
 
-**把内容“打”进电脑的 ESP32 蓝牙键盘固件**
-
-<br>
+**将手机端文本与按键序列通过 USB 键盘 / 鼠标输入到电脑的 ESP32 固件**
 
 <a href="https://github.com/xinggue/PeiPal_Keyboard/releases"><img src="https://img.shields.io/github/v/release/xinggue/PeiPal_Keyboard?include_prereleases&color=76bad9" alt="release"></a>
 <a href="https://github.com/xinggue/PeiPal_Keyboard/actions"><img src="https://img.shields.io/github/actions/workflow/status/xinggue/PeiPal_Keyboard/build_firmware.yml?color=76bad9" alt="build"></a>
@@ -12,142 +10,119 @@
 <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" alt="license"></a>
 
 <br>
-<br>
 
-<a href="https://github.com/xinggue/PeiPal_Keyboard/releases">下载固件</a> ｜
-<a href="#烧录">烧录</a> ｜
-<a href="#指令速查">指令速查</a> ｜
-<a href="#自行编译">自行编译</a> ｜
-<a href="https://github.com/xinggue/PeiPal_Keyboard/issues">问题反馈</a>
+[官网](https://peipal.xinggue.com) ｜
+[硬件文档](https://peipaldocs.xinggue.com/docs/hardware-diy) ｜
+[下载固件（GitHub）](https://github.com/xinggue/PeiPal_Keyboard/releases) ｜
+[下载固件（Gitee）](https://gitee.com/xinggue/PeiPal_Keyboard/releases) ｜
+[烧录](#烧录) ｜
+[指令速查](#指令速查) ｜
+[自行编译](#自行编译)
 
 </div>
 
-<br>
-
-[小培同学 PeiPal](https://github.com/xinggue/PeiPal_App) 的配套硬件。手机通过蓝牙把文本发给开发板，开发板以 USB 键盘 / 鼠标的身份向电脑逐字输入。目标电脑无需安装软件、无需联网，也不会出现 U 盘设备，内网电脑照常使用。
-
-<br>
-
 ---
 
-<br>
+[小培同学 PeiPal](https://github.com/xinggue/PeiPal_App) 的配套硬件固件。手机通过蓝牙（BLE Nordic UART）向开发板发送文本与控制指令，开发板以标准 USB HID 键盘 / 鼠标的身份向电脑逐字输入。目标电脑无需安装任何软件、无需联网，也不会出现 U 盘设备，内网环境可直接使用。
 
-## 版本
+详细图文烧录教程与客户端配对调参见 [在线硬件文档](https://peipaldocs.xinggue.com/docs/hardware-diy)。
+
+## 版本选择
 
 | 目录 | 芯片 | 输出方式 |
 |---|---|---|
-| [`firmware_s3`](./firmware_s3) | ESP32-S3 | 芯片自带 USB，直接作为键盘 / 鼠标，**无需接线、无需额外模块** |
+| [`firmware_s3`](./firmware_s3) | **ESP32-S3（推荐）** | 芯片原生 USB HID，直接模拟键盘 / 鼠标，**无需接线、无需外置芯片** |
 | [`firmware_c3`](./firmware_c3) | ESP32-C3 | 需外接 CH9329 模块输出键盘 / 鼠标，接线见 [`firmware_c3/README.md`](./firmware_c3/README.md) |
 
-推荐 **ESP32-S3**：只需一块开发板和一根 Type-C 线。
+大多数场景直接选 **ESP32-S3**：一块开发板加一根支持数据传输的 Type-C 线即可。
 
-<br>
+## 主要特性
 
----
-
-<br>
+- **绕过中文输入法**：内置完整 GBK 映射表（支持 LittleFS `/gbk_data.bin` 外置覆盖），通过 `Alt + 小键盘数字` 直接输出中英文与符号，避免输入法候选框干扰。
+- **键盘状态闭环自愈**：读取主机 USB LED 状态，自动保持 NumLock 开启、CapsLock 关闭。
+- **异步收发与控制流**：支持功能键、修饰组合键、鼠标动作、`{DELAY:ms}` 延时、`{DONE:<id>}` 双发完成回执与 `{STOP}` 急停。
+- **可调参数与持久化**：支持运行时通过 `{CFG:...}` 调整输入时序并保存至 NVS；默认蓝牙广播名为 `小培键盘_XXXXXX`（MAC 末 6 位），支持动态改名与恢复出厂。
+- **可选 2D 扫码枪串口扩展**：支持串口接入扫码模块，具备 100ms 静默断帧、1.5s 防重扫去重以及 `<<SEQ:ID:M/N>>` 多包乱序重组。
 
 ## 烧录
 
-下载 [Releases](https://github.com/xinggue/PeiPal_Keyboard/releases)（国内可用 [Gitee](https://gitee.com/xinggue/PeiPal_Keyboard/releases)）中的 `PeiPal-Keyboard-ESP32S3.zip`，解压后使用其中的 **`firmware_s3.ino.merged.bin`**。
+下载预编译包 `PeiPal-Keyboard-ESP32S3.zip`（[Gitee 发行版](https://gitee.com/xinggue/PeiPal_Keyboard/releases) / [GitHub Releases](https://github.com/xinggue/PeiPal_Keyboard/releases)），解压后使用其中的 **`firmware_s3.ino.merged.bin`**。
 
-其余文件（`bootloader.bin`、`partitions.bin`、`.elf`、`.map`）烧录时用不到。
-
-<br>
+> 合并固件已包含引导程序与分区表，只需烧录这一个文件，地址为 **`0x0`**。其余 `.bin` / `.elf` / `.map` 文件无需烧录。
 
 ### 进入下载模式
 
 1. 按住开发板上的 `BOOT` 键不放。
-2. 插入 USB 线（或按一下 `RST`）。
-3. 松开 `BOOT`。电脑上出现新的串口设备即可。
+2. 插入 USB 数据线（或按一下 `RST`）。
+3. 松开 `BOOT`，电脑出现新的串口设备即可。
 
-> 开发板有两个 Type-C 口时，使用标有 `USB` 或 `COM` 的那一个；烧录通过 `COM` 口最稳定。
+> 开发板若有两个 Type-C 口，烧录时优先插标有 `COM` / `UART` 的接口；烧录完成后日常使用需插标有 `USB` / `OTG` 的原生 USB 接口。
 
-<br>
+### 方式一：浏览器烧录（免装工具，推荐）
 
-### 方式一：乐鑫 Flash Download Tool（Windows，推荐）
+1. 使用 Chrome / Edge 打开 [Espressif esptool-js](https://espressif.github.io/esptool-js/)。
+2. 点击 **Connect** 选择开发板串口。
+3. Flash Address 填 **`0x0`**，选择 `firmware_s3.ino.merged.bin`，点击 **Program** 等待完成。
+4. 按一下 `RST` 或重新插拔 USB。
+
+### 方式二：乐鑫 Flash Download Tool（Windows）
 
 1. 从[乐鑫官网](https://www.espressif.com.cn/zh-hans/support/download/other-tools)下载 **Flash Download Tools**。
-2. 启动后 `ChipType` 选 **ESP32-S3**，`WorkMode` 选 **Develop**，`LoadMode` 选 **UART**。
-3. 在文件列表第一行：
-   - 选择 `firmware_s3.ino.merged.bin`
-   - 地址填 **`0x0`**
-   - 勾选该行左侧复选框
-4. 下方参数：
+2. 启动后选择 `ChipType: ESP32-S3`、`WorkMode: Develop`、`LoadMode: UART`。
+3. 第一行选入 `firmware_s3.ino.merged.bin`，地址填 **`0x0`** 并勾选该行。
+4. 下方参数：`SPI SPEED` `80MHz`、`SPI MODE` `DIO`、`COM` 选对应串口、`BAUD` `921600`（不稳定可降至 `460800`）。
+5. 点击 **START**，显示 `FINISH` 后按 `RST` 或重插 USB。
 
-   | 项 | 值 |
-   |---|---|
-   | SPI SPEED | 80MHz |
-   | SPI MODE | DIO |
-   | COM | 开发板对应的串口 |
-   | BAUD | 921600（不稳定时降到 460800） |
-
-5. 点击 **START**，进度条走完显示 `FINISH` 即完成。
-6. 按一下 `RST` 或重新插拔 USB。
-
-> 合并包已经包含引导程序与分区表，**只需要烧这一个文件，地址必须是 `0x0`**。不要再叠加烧 `bootloader.bin` / `partitions.bin`。
-
-<br>
-
-### 方式二：esptool 命令行（Windows / macOS / Linux）
+### 方式三：esptool 命令行（Windows / macOS / Linux）
 
 ```bash
 pip install esptool
-
 esptool.py --chip esp32s3 --baud 921600 write_flash 0x0 firmware_s3.ino.merged.bin
 ```
 
-macOS / Linux 若找不到串口，可加 `--port /dev/cu.usbmodemXXXX`（macOS）或 `--port /dev/ttyACM0`（Linux）。
-
-<br>
-
-### 方式三：浏览器烧录
-
-用 Chrome / Edge 打开 [Espressif esptool-js](https://espressif.github.io/esptool-js/)，点击 Connect 选择串口，Flash Address 填 `0x0`，选择 `firmware_s3.ino.merged.bin`，点击 Program。
-
-<br>
+若未能自动识别串口，附加 `--port /dev/cu.usbmodemXXXX`（macOS）或 `--port /dev/ttyACM0`（Linux）。
 
 ### 烧录后检查
 
-- 电脑出现一个新的 USB 键盘设备。
-- 手机 App 搜索蓝牙，能看到 `小培键盘_XXXXXX`（`XXXXXX` 为蓝牙 MAC 末 6 位，多台设备不会混淆）。
-- 可用串口工具以 `115200` 连接板载 USB 查看启动日志。
-
-<br>
+- 插上电脑的原生 `USB` 口后，系统识别出新的标准 USB 键盘设备（免驱动）。
+- 客户端扫描蓝牙可发现 `小培键盘_XXXXXX`。
+- 串口监视器以 `115200` 波特率可查看启动与调试日志。
 
 ### 常见问题
 
 | 现象 | 处理 |
 |---|---|
-| 工具提示连接失败 / 找不到串口 | 重新按住 `BOOT` 进入下载模式；换一根能传数据的 USB 线 |
-| 烧录成功但电脑没有键盘设备 | 确认使用的是板载 `USB` 口，而不是 `COM` 口 |
-| 烧录成功但无法启动 | 确认文件地址是 `0x0`，且没有同时勾选其它文件 |
-| 想恢复出厂 | 重新烧录一次 `merged.bin` 即可；蓝牙名称可发送 `{NAMERESET}` 恢复 |
-
-<br>
-
----
-
-<br>
+| 连接失败 / 找不到串口 | 重新按住 `BOOT` 进入下载模式；更换支持数据传输的 USB 线 |
+| 烧录成功但电脑无键盘设备 | 确认插在开发板的原生 `USB` 口，而不是 `COM` / `UART` 串口 |
+| 烧录成功但无法启动 | 确认地址填的是 `0x0`，且未同时勾选 `bootloader.bin` 等其他文件 |
+| 恢复出厂配置 | 重新烧录 `merged.bin`；单独重置名称或时序可发送 `{NAMERESET}` / `{CFGRESET}` |
 
 ## 指令速查
 
-蓝牙发送的文本中，普通字符直接输入，`{...}` 为指令。
+BLE 使用 Nordic UART Service：
+
+| 通道 | UUID | 用途 |
+|---|---|---|
+| Service | `6E400001-B5A3-F393-E0A9-E50E24DCCA9E` | 主服务 |
+| RX（写入） | `6E400002-B5A3-F393-E0A9-E50E24DCCA9E` | 发送文本与控制指令 |
+| TX（通知） | `6E400003-B5A3-F393-E0A9-E50E24DCCA9E` | 回传完成回执与状态查询 |
+
+发送的文本中普通字符直接输出，`{...}` 为控制指令（详见 [在线协议文档](https://peipaldocs.xinggue.com/docs/hardware-diy/protocol)）：
+
+### 键盘与系统指令
 
 | 类别 | 指令 |
 |---|---|
-| 功能键 | `{ENTER}` `{TAB}` `{ESC}` `{BS}` `{DEL}` `{SPACE}` `{UP}` `{DOWN}` `{LEFT}` `{RIGHT}` `{HOME}` `{END}` `{PGUP}` `{PGDN}` `{F1}`~`{F12}` |
+| 功能键 | `{ENTER}` `{TAB}` `{ESC}` `{BS}` `{DEL}` `{INSERT}` `{SPACE}` `{UP}` `{DOWN}` `{LEFT}` `{RIGHT}` `{HOME}` `{END}` `{PGUP}` `{PGDN}` `{NUMLOCK}` `{F1}`~`{F12}` |
 | 组合键 | `{CTRL+C}` `{ALT+F4}` `{SHIFT+INSERT}` `{WIN+R}` 等 |
-| 延时 | `{DELAY:200}`（毫秒） |
-| 完成回执 | `{DONE:<id>}`，输入完成后经蓝牙回传 `DONE:<id>` |
-| 急停 | `{STOP}` / `{ABORT}` |
-| 键盘状态 | `{NUM?}` 查询 NumLock / CapsLock |
+| 延时 | `{DELAY:200}`（毫秒，上限 10000） |
+| 完成回执 | `{DONE}` / `{DONE:<id>}`（完成后经 TX 连发两次 `DONE:<id>`） |
+| 急停 | `{STOP}` / `{ABORT}`（清空队列并释放所有按键，回传 `STOPPED`） |
+| 键盘状态 | `{NUM?}` 查询主机 NumLock / CapsLock 状态 |
 | 设备名称 | `{NAME:新名称}` `{NAME?}` `{NAMERESET}` |
 | 时序参数 | `{CFG:key=val ...}` `{CFG?}` `{CFGSAVE}` `{CFGRESET}` |
 
-<br>
-
-### 鼠标
+### 鼠标指令
 
 | 类别 | 指令 |
 |---|---|
@@ -155,37 +130,29 @@ macOS / Linux 若找不到串口，可加 `--port /dev/cu.usbmodemXXXX`（macOS�
 | 按住 / 释放 | `{LDOWN}` `{LUP}` `{RDOWN}` `{RUP}` `{MDOWN}` `{MUP}` `{MOUSE_UP}` |
 | 滚轮 | `{SCROLL:n}`（正数向上，负数向下） |
 | 相对移动 | `{MOVE:dx,dy}` |
-| 回到角落 | `{CORNER:TL}` `{CORNER:TR}` `{CORNER:BL}` `{CORNER:BR}`（`{RESET_MOUSE}` 等同于左上角） |
-| 按坐标移动 / 点击 | `{MOVE_TO:x,y}` `{CLICK_AT:x,y}` `{RCLICK_AT:x,y}` `{DBLCLICK_AT:x,y}`（以左上角为原点） |
+| 回到角落 | `{CORNER:TL}` `{CORNER:TR}` `{CORNER:BL}` `{CORNER:BR}`（`{RESET_MOUSE}` 等同左上角） |
+| 坐标移动 / 点击 | `{MOVE_TO:x,y}` `{CLICK_AT:x,y}` `{RCLICK_AT:x,y}` `{DBLCLICK_AT:x,y}`（左上角基准） |
 | 右上角基准点击 | `{CLICK_TR:dx,dy}` |
 
-坐标类指令先把光标推到屏幕角落，再做相对移动。系统的“提高指针精确度”（鼠标加速）会让移动距离与像素不成正比，使用前请关闭，并在目标电脑上实测校准。
-
-<br>
-
----
-
-<br>
+> 坐标类指令先将光标推至屏幕角落再执行相对移动。Windows 的「提高指针精确度」（鼠标加速）会影响定位精度，使用前请关闭并在目标电脑上实测校准。
 
 ## 自行编译
 
 ### Arduino IDE
 
-1. 安装 ESP32 开发板支持包（2.0.14 及以上或 3.x），附加开发板管理器网址：
+1. 安装 ESP32 开发板支持包（`2.0.14+` 或 `3.x`），附加开发板管理器网址：
    `https://espressif.github.io/arduino-esp32/package_esp32_index.json`
 2. 打开 `firmware_s3/firmware_s3.ino`。
 3. 工具菜单设置：
 
    | 项 | 值 |
    |---|---|
-   | Board | ESP32S3 Dev Module |
-   | USB Mode | **USB-OTG (TinyUSB)** |
-   | USB CDC On Boot | Enabled |
-   | Flash Size | 4MB 或更大 |
+   | Board | `ESP32S3 Dev Module` |
+   | USB Mode | `USB-OTG (TinyUSB)` |
+   | USB CDC On Boot | `Enabled` |
+   | Flash Size | `4MB` 或更大 |
 
-4. 上传。
-
-<br>
+4. 点击上传。
 
 ### arduino-cli
 
@@ -198,19 +165,19 @@ arduino-cli compile \
   --output-dir build/esp32s3
 ```
 
-产物在 `build/esp32s3/`，其中 `firmware_s3.ino.merged.bin` 即可直接按上文烧录。
-
-<br>
+产物位于 `build/esp32s3/`，其中的 `firmware_s3.ino.merged.bin` 可直接按上文烧录。
 
 ### 自动构建
 
-推送到 `main` 会触发 GitHub Actions 编译 C3 / S3 并上传构建产物；推送 `v*` 标签会同时发布 Release。
+推送到 `main` 会触发 GitHub Actions 自动编译 ESP32-C3 与 ESP32-S3 固件并上传构建产物；推送 `v*` 标签时自动发布 Release。
 
-<br>
+## 相关项目
 
----
-
-<br>
+| 项目 | 说明 | 链接 |
+|---|---|---|
+| 官网 | 项目介绍与全平台下载入口 | [peipal.xinggue.com](https://peipal.xinggue.com) |
+| 在线文档 | 使用指南、硬件烧录教程与协议参考 | [peipaldocs.xinggue.com](https://peipaldocs.xinggue.com) |
+| PeiPal App | 全平台聊天式结构化文书工作台 | [GitHub](https://github.com/xinggue/PeiPal_App) / [Gitee](https://gitee.com/xinggue/peipal_app) |
 
 ## 开源协议
 
