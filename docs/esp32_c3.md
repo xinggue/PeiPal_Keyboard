@@ -25,7 +25,7 @@
 
 1. 安装 ESP32 支持包（推荐版本 >= 2.0.14 或 3.x）：
    - 附加开发板管理器网址：`https://espressif.github.io/arduino-esp32/package_esp32_index.json`
-2. 打开 `firmware_c3/firmware_c3.ino`
+2. 直接打开 `peipal_keyboard/peipal_keyboard.ino`（无需额外配置库路径）
 3. 开发板设置（菜单栏 Tools / 工具）：
    - **Board (开发板)**: `ESP32C3 Dev Module`
    - **USB CDC On Boot**: `Enabled` *(关键！启用后 USB-C 串口才能看到启动和调试日志)*
