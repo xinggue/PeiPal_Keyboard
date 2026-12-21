@@ -27,14 +27,14 @@ jobs:
           path: |
             ~/.arduino15/packages/esp32
             ~/.arduino15/package_esp32_index.json
-          key: ${{ runner.os }}-esp32-core-v3
+          key: ${{ runner.os }}-esp32-core-3.3.12
 
       - name: Install ESP32 Board Core
         run: |
           arduino-cli config init --overwrite
           arduino-cli config set board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
           arduino-cli core update-index
-          arduino-cli core install esp32:esp32
+          arduino-cli core install esp32:esp32@3.3.12
 
       - name: Compile ESP32-C3 Firmware
         run: |

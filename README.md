@@ -169,7 +169,7 @@ BLE 使用 Nordic UART Service：
 ### arduino-cli
 
 ```bash
-arduino-cli core install esp32:esp32
+arduino-cli core install esp32:esp32@3.3.12
 
 # ESP32-S3
 arduino-cli compile \
