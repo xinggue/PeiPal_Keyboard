@@ -49,7 +49,7 @@
 
 ## 烧录
 
-下载预编译固件 `PeiPal-Keyboard-ESP32S3.bin`（ESP32-C3 用 `PeiPal-Keyboard-ESP32C3.bin`）（[Gitee 发行版](https://gitee.com/xinggue/PeiPal_Keyboard/releases) / [GitHub Releases](https://github.com/xinggue/PeiPal_Keyboard/releases)），无需解压。
+下载预编译固件 `peipal_keyboard_esp32s3.ino.merged.bin`（ESP32-C3 用 `peipal_keyboard_esp32c3.ino.merged.bin`）（[Gitee 发行版](https://gitee.com/xinggue/PeiPal_Keyboard/releases) / [GitHub Releases](https://github.com/xinggue/PeiPal_Keyboard/releases)），无需解压。
 
 > 合并固件已包含引导程序与分区表，只需烧录这一个文件，地址为 **`0x0`**。其余 `.bin` / `.elf` / `.map` 文件无需烧录。
 
@@ -65,14 +65,14 @@
 
 1. 使用 Chrome / Edge 打开 [Espressif esptool-js](https://espressif.github.io/esptool-js/)。
 2. 点击 **Connect** 选择开发板串口。
-3. Flash Address 填 **`0x0`**，选择 `PeiPal-Keyboard-ESP32S3.bin`，点击 **Program** 等待完成。
+3. Flash Address 填 **`0x0`**，选择 `peipal_keyboard_esp32s3.ino.merged.bin`，点击 **Program** 等待完成。
 4. 按一下 `RST` 或重新插拔 USB。
 
 ### 方式二：乐鑫 Flash Download Tool（Windows）
 
 1. 从[乐鑫官网](https://www.espressif.com.cn/zh-hans/support/download/other-tools)下载 **Flash Download Tools**。
 2. 启动后选择 `ChipType: ESP32-S3`、`WorkMode: Develop`、`LoadMode: UART`。
-3. 第一行选入 `PeiPal-Keyboard-ESP32S3.bin`，地址填 **`0x0`** 并勾选该行。
+3. 第一行选入 `peipal_keyboard_esp32s3.ino.merged.bin`，地址填 **`0x0`** 并勾选该行。
 4. 下方参数：`SPI SPEED` `80MHz`、`SPI MODE` `DIO`、`COM` 选对应串口、`BAUD` `921600`（不稳定可降至 `460800`）。
 5. 点击 **START**，显示 `FINISH` 后按 `RST` 或重插 USB。
 
@@ -80,7 +80,7 @@
 
 ```bash
 pip install esptool
-esptool.py --chip esp32s3 --baud 921600 write_flash 0x0 PeiPal-Keyboard-ESP32S3.bin
+esptool.py --chip esp32s3 --baud 921600 write_flash 0x0 peipal_keyboard_esp32s3.ino.merged.bin
 ```
 
 若未能自动识别串口，附加 `--port /dev/cu.usbmodemXXXX`（macOS）或 `--port /dev/ttyACM0`（Linux）。

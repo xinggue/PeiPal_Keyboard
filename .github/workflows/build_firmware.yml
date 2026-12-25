@@ -55,8 +55,8 @@ jobs:
       - name: Package Release Binaries
         run: |
           mkdir -p release-assets
-          cp build/esp32c3/peipal_keyboard.ino.merged.bin release-assets/PeiPal-Keyboard-ESP32C3.bin
-          cp build/esp32s3/peipal_keyboard.ino.merged.bin release-assets/PeiPal-Keyboard-ESP32S3.bin
+          cp build/esp32c3/peipal_keyboard.ino.merged.bin release-assets/peipal_keyboard_esp32c3.ino.merged.bin
+          cp build/esp32s3/peipal_keyboard.ino.merged.bin release-assets/peipal_keyboard_esp32s3.ino.merged.bin
           ls -lh release-assets
 
       - name: Generate Release Manifest
