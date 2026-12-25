@@ -49,7 +49,7 @@
 
 ## 烧录
 
-下载预编译包 `PeiPal-Keyboard-ESP32S3.zip`（[Gitee 发行版](https://gitee.com/xinggue/PeiPal_Keyboard/releases) / [GitHub Releases](https://github.com/xinggue/PeiPal_Keyboard/releases)），解压后使用其中的 **`peipal_keyboard.ino.merged.bin`**。
+下载预编译固件 `PeiPal-Keyboard-ESP32S3.bin`（ESP32-C3 用 `PeiPal-Keyboard-ESP32C3.bin`）（[Gitee 发行版](https://gitee.com/xinggue/PeiPal_Keyboard/releases) / [GitHub Releases](https://github.com/xinggue/PeiPal_Keyboard/releases)），无需解压。
 
 > 合并固件已包含引导程序与分区表，只需烧录这一个文件，地址为 **`0x0`**。其余 `.bin` / `.elf` / `.map` 文件无需烧录。
 
@@ -65,14 +65,14 @@
 
 1. 使用 Chrome / Edge 打开 [Espressif esptool-js](https://espressif.github.io/esptool-js/)。
 2. 点击 **Connect** 选择开发板串口。
-3. Flash Address 填 **`0x0`**，选择 `peipal_keyboard.ino.merged.bin`，点击 **Program** 等待完成。
+3. Flash Address 填 **`0x0`**，选择 `PeiPal-Keyboard-ESP32S3.bin`，点击 **Program** 等待完成。
 4. 按一下 `RST` 或重新插拔 USB。
 
 ### 方式二：乐鑫 Flash Download Tool（Windows）
 
 1. 从[乐鑫官网](https://www.espressif.com.cn/zh-hans/support/download/other-tools)下载 **Flash Download Tools**。
 2. 启动后选择 `ChipType: ESP32-S3`、`WorkMode: Develop`、`LoadMode: UART`。
-3. 第一行选入 `peipal_keyboard.ino.merged.bin`，地址填 **`0x0`** 并勾选该行。
+3. 第一行选入 `PeiPal-Keyboard-ESP32S3.bin`，地址填 **`0x0`** 并勾选该行。
 4. 下方参数：`SPI SPEED` `80MHz`、`SPI MODE` `DIO`、`COM` 选对应串口、`BAUD` `921600`（不稳定可降至 `460800`）。
 5. 点击 **START**，显示 `FINISH` 后按 `RST` 或重插 USB。
 
@@ -80,7 +80,7 @@
 
 ```bash
 pip install esptool
-esptool.py --chip esp32s3 --baud 921600 write_flash 0x0 peipal_keyboard.ino.merged.bin
+esptool.py --chip esp32s3 --baud 921600 write_flash 0x0 PeiPal-Keyboard-ESP32S3.bin
 ```
 
 若未能自动识别串口，附加 `--port /dev/cu.usbmodemXXXX`（macOS）或 `--port /dev/ttyACM0`（Linux）。
@@ -98,7 +98,7 @@ esptool.py --chip esp32s3 --baud 921600 write_flash 0x0 peipal_keyboard.ino.merg
 | 连接失败 / 找不到串口 | 重新按住 `BOOT` 进入下载模式；更换支持数据传输的 USB 线 |
 | 烧录成功但电脑无键盘设备 | 确认插在开发板的原生 `USB` 口，而不是 `COM` / `UART` 串口 |
 | 烧录成功但无法启动 | 确认地址填的是 `0x0`，且未同时勾选 `bootloader.bin` 等其他文件 |
-| 恢复出厂配置 | 重新烧录 `merged.bin`；单独重置名称或时序可发送 `{NAMERESET}` / `{CFGRESET}` |
+| 恢复出厂配置 | 重新烧录固件 `.bin`；单独重置名称或时序可发送 `{NAMERESET}` / `{CFGRESET}` |
 
 ## 指令速查
 

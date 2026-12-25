@@ -52,11 +52,11 @@ jobs:
             peipal_keyboard/peipal_keyboard.ino \
             --output-dir build/esp32s3
 
-      - name: Package Release Zips
+      - name: Package Release Binaries
         run: |
           mkdir -p release-assets
-          (cd build/esp32c3 && zip -r "$GITHUB_WORKSPACE/release-assets/PeiPal-Keyboard-ESP32C3.zip" .)
-          (cd build/esp32s3 && zip -r "$GITHUB_WORKSPACE/release-assets/PeiPal-Keyboard-ESP32S3.zip" .)
+          cp build/esp32c3/peipal_keyboard.ino.merged.bin release-assets/PeiPal-Keyboard-ESP32C3.bin
+          cp build/esp32s3/peipal_keyboard.ino.merged.bin release-assets/PeiPal-Keyboard-ESP32S3.bin
           ls -lh release-assets
 
       - name: Generate Release Manifest
